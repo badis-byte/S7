@@ -1,0 +1,109 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+
+\title{Lab 01: Fundamentals of Signal Transmission}
+\author{Badis Belkessam, G09}
+\date{2026/2027}
+
+\begin{document}
+	
+	\maketitle
+	
+	\section{Sine Wave Generation}
+	
+	The sine wave has a frequency of 1000 Hz and an amplitude of 1.
+	
+	\includegraphics[width=0.85\textwidth]{1khz.png}
+	
+	When the frequency is reduced to 500 Hz, the wave oscillates more slowly.
+	When it is increased to 2000 Hz, the oscillations become faster.
+	The amplitude remains unchanged.
+	
+	\includegraphics[width=0.85\textwidth, height=5.5cm]{500hz.png}
+	\\
+	\includegraphics[width=0.85\textwidth, height=5.5cm]{2khz.png}
+	
+	\section{Frequency Analysis (FFT)}
+	
+	The FFT shows a dominant frequency around 1000 Hz, corresponding to
+	the frequency of the original sine wave.
+	
+	\includegraphics[width=0.85\textwidth]{1000freq.png}
+	
+	\section{Attenuation}
+	
+	
+	
+	Attenuation reduces the signal amplitude by half without changing its
+	frequency. 
+	
+	\includegraphics[width=0.85\textwidth]{attenuation.png}
+	
+	In Wi-Fi, attenuation weakens the received signal, which
+	can reduce communication reliability and increase transmission errors.
+	
+	\section{Adding Noise}
+	
+	
+	
+	As $\sigma$ increases, the signal becomes more affected by random noise.
+	For $\sigma=0.1$, the signal remains relatively clear, while for
+	$\sigma=0.5$ and $\sigma=1.0$, the noise becomes increasingly significant.
+	
+	\includegraphics[width=0.5\textwidth]{s01.png}
+	\includegraphics[width=0.5\textwidth]{s03.png}
+	\\
+	\includegraphics[width=0.5\textwidth]{s05.png}
+	\includegraphics[width=0.5\textwidth]{s1.png}
+	
+	The FFT can still recover the main frequency because the periodic
+	component produces a peak at its frequency, while random noise is
+	generally spread across a wider range of frequencies because it is normal overall all frequencies of the spectrum, so the bigger frequency remains as such
+	
+	\includegraphics[width=0.85\textwidth]{Screenshot 2026-10-23 204139.png}
+	
+	\section{Delay}
+	
+	
+	
+	The delayed signal has the same general shape but is shifted in time.
+	\\
+	
+	\includegraphics[width=0.9\textwidth]{Screenshot 2026-10-23 204825.png}
+	
+	A real example is a video call, where excessive network delay causes
+	a noticeable lag between speaking and hearing the response.
+	\\
+	\\
+	\\
+	\\
+	\\
+	
+	\section{Combined Channel Effects}
+	
+	
+	The received signal has a lower amplitude, contains noise, and is
+	shifted in time compared with the original signal. These effects
+	illustrate how a communication channel can distort a transmitted signal.
+	
+	\includegraphics[width=0.9\textwidth]{Screenshot 2026-10-23 205255.png}
+	
+	\section{Square Wave}
+	
+	
+	
+	A square wave contains a fundamental frequency and many odd harmonics.
+	These additional frequency components require more bandwidth than a
+	pure sine wave, which contains only one frequency component. as the information woul dbe spread across odd frequencies so a larger bandwidth is required to capture it
+	
+	\includegraphics[width=0.9\textwidth, height=6cm]{Screenshot 2026-10-23 205458.png}
+	\\
+	\includegraphics[width=0.9\textwidth, height=6cm]{Screenshot 2026-10-23 205505.png}
+	
+	
+	
+\end{document}

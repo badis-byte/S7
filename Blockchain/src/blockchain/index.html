@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voting DApp</title>
+</head>
+<body>
+
+    <h1>Vote for Your Favorite Candidate</h1>
+    <input type="text" id="candidate" placeholder="Enter candidate name">
+    <button id="vote-button">Vote</button>
+
+    <h3>Total Votes for Mohamed: <span id="Mohamed-votes">0</span></h3>
+    <h3>Total Votes for Omar: <span id="Omar-votes">0</span></h3>
+    <h3>Total Votes for Ali: <span id="Ali-votes">0</span></h3>
+
+    <!-- Web3.js Library -->
+    <script src="https://jsdelivr.net"></script>
+    
+    <script>
+        const web3 = new Web3(window.ethereum);
+        let contract;
+
+        window.ethereum.request({ method: 'eth_requestAccounts' }).then(async () => {
+            const contractAddress = '0x5FbDB2315678afecb367f032d93F642f64180aa3'; // Replace with the actual contract address
+            const abi = [
+	{
+		"inputs": [
+			{
+				"internalType": "string[]",
+				"name": "candidateNames",
+				"type": "string[]"
+			}
+		],
+		"stateMutability": "nonpayable",
+		"type": "constructor"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "string",
+				"name": "candidate",
+				"type": "string"
+			}
+		],
+		"name": "voteForCandidate",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"name": "candidateList",
+		"outputs": [
+			{
+				"internalType": "string",
+				"name": "",
+				"type": "string"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "string",
+				"name": "candidate",
+				"type": "string"
+			}
+		],
+		"name": "totalVotesFor",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "string",
+				"name": "candidate",
+				"type": "string"
+			}
+		],
+		"name": "validCandidate",
+		"outputs": [
+			{
+				"internalType": "bool",
+				"name": "",
+				"type": "bool"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "string",
+				"name": "",
+				"type": "string"
+			}
+		],
+		"name": "votesReceived",
+		"outputs": [
+			{
+				"internalType": "uint256",
+				"name": "",
+				"type": "uint256"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	}
+]; // Replace with the actual ABI of your contract
+
+            contract = new web3.eth.Contract(abi, contractAddress);
+            const accounts = await web3.eth.getAccounts();
+
+            // Handle voting action
+            document.getElementById("vote-button").addEventListener('click', async () => {
+                const candidate = document.getElementById("candidate").value;
+                try {
+                    await contract.methods.voteForCandidate(candidate).send({ from: accounts[0] });
+                    alert('Vote cast for ' + candidate);
+                } catch (error) {
+                    console.error("Voting failed:", error);
+                }
+            });
+
+            // Update vote counts for each candidate
+            const updateVotes = async () => {
+                try {
+                    const MohamedVotes = await contract.methods.totalVotesFor("Mohamed").call();
+                    const OmarVotes = await contract.methods.totalVotesFor("Omar").call();
+                    const AliVotes = await contract.methods.totalVotesFor("Ali").call();
+
+                    document.getElementById("Mohamed-votes").innerText = MohamedVotes;
+                    document.getElementById("Omar-votes").innerText = OmarVotes;
+                    document.getElementById("Ali-votes").innerText = AliVotes;
+                } catch (error) {
+                    console.error("Error fetching votes:", error);
+                }
+            };
+
+            // Update every second
+            setInterval(updateVotes, 1000); 
+        });
+    </script>
+</body>
+</html>

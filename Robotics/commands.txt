@@ -1,0 +1,5 @@
+to get in the docker env through another terminal:
+docker exec -it <CONTAINER_ID/ or name: ros2_dev> bash
+
+but then to be able to run the ros command you have to run:
+source /opt/ros/jazzy/setup.bash

@@ -1,0 +1,208 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{parskip}
+\usepackage{amsmath}
+
+\title{WCNS Lab 02: Wireless Transmission Impairments}
+\author{Badis Belkessam G09}
+\date{}
+
+\begin{document}
+	
+	\maketitle
+	
+	\section{Step 1: Reference Signals}
+	
+	\subsection{1A. Single-Tone Sine Wave}
+	
+	A clean sine wave with a frequency of $200\,\text{Hz}$ was generated.
+	Its time-domain representation shows a smooth periodic waveform, while
+	its frequency spectrum contains a dominant peak at approximately
+	$200\,\text{Hz}$.
+	
+	\begin{figure}[H]
+		\centering
+		% Insert screenshot of the clean sine wave plots
+		\includegraphics[width=0.45\textwidth, height=5cm, keepaspectratio]{1.png}
+		\includegraphics[width=0.45\textwidth, height=5cm, keepaspectratio]{2.png}
+		\caption{Clean sine wave in the time and frequency domains.}
+	\end{figure}
+	
+	\subsection{1B. Square Wave}
+	
+	A square wave with the same fundamental frequency was generated.
+	Unlike the sine wave, its spectrum contains the fundamental frequency
+	and higher odd harmonics, such as $3f_0$, $5f_0$, and $7f_0$.
+	These harmonics are necessary to represent the sharp transitions of
+	the square wave, so it occupies a wider bandwidth.
+	
+	\begin{figure}[H]
+		\centering
+		% Insert screenshot of the clean square wave plots
+		\includegraphics[width=0.45\textwidth, height=5cm, keepaspectratio]{3.png}
+		\includegraphics[width=0.45\textwidth, height=5cm, keepaspectratio]{4.png}
+		\caption{Clean square wave and its harmonic spectrum.}
+	\end{figure}
+	
+	\section{Step 2: Attenuation}
+	
+	Attenuation was simulated by multiplying the signals by a factor of
+	$0.3$. This reduced their amplitudes to 30\% of the original values.
+	Since signal power is proportional to the square of its amplitude,
+	the power was reduced to $0.3^2=0.09$, or 9\% of its original value.
+	
+	The frequency components remain at the same frequencies, and the
+	spectrum retains its shape, although its magnitude decreases.
+	
+	\begin{figure}[H]
+		\centering
+		% Insert screenshot of attenuation plots
+		\includegraphics[width=0.45\textwidth, height=9cm, keepaspectratio]{5.png}
+		\includegraphics[width=0.45\textwidth, height=9cm, keepaspectratio]{6.png}
+		\caption{Effect of attenuation on the sine wave.}
+	\end{figure}
+	
+	\section{Step 3: Distortion Due to Limited Bandwidth}
+	
+	A moving-average low-pass filter of length $M=31$ was applied to
+	the square wave. The filter reduces high-frequency components,
+	particularly the higher harmonics.
+	
+	Consequently, the sharp edges of the square wave become smoother.
+	This demonstrates how a channel with limited bandwidth can distort
+	digital-like signals and make transmitted symbols more difficult
+	to distinguish.
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.45\textwidth, height=9cm, keepaspectratio]{7.png}
+		\includegraphics[width=0.45\textwidth, height=9cm, keepaspectratio]{8.png}
+		\caption{Square wave before and after low-pass filtering.}
+	\end{figure}
+	
+	
+	\section{Step 4: Delay and Multipath}
+	
+	Multipath was simulated by adding a delayed and weaker copy of the
+	original signal. The delay was $1\,\text{ms}$, with a direct-path
+	gain of $1.0$ and an echo-path gain of $0.5$.
+	
+	The delayed signal combines with the direct signal. Depending on
+	their relative phase, the signals may interfere constructively or
+	destructively. For digital signals, delayed copies can overlap
+	subsequent symbols, causing inter-symbol interference (ISI).
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.45\textwidth, height=9cm, keepaspectratio]{9.png}
+		\includegraphics[width=0.45\textwidth, height=9cm, keepaspectratio]{10.png}
+		\caption{Effect of a delayed echo on sine and square waves.}
+	\end{figure}
+	
+	\section{Step 5: Additive White Gaussian Noise and SNR}
+	
+	Additive White Gaussian Noise (AWGN) was added to the sine wave
+	with a target SNR of $6\,\text{dB}$. The measured SNR was calculated
+	from the signal power and the estimated noise power:
+	
+	\[
+	\mathrm{SNR}_{\mathrm{dB}}
+	=10\log_{10}\left(\frac{P_{\mathrm{signal}}}
+	{P_{\mathrm{noise}}}\right).
+	\]
+	
+	The measured value should be close to the target, although small
+	differences may occur because the noise is randomly generated.
+	
+	The experiment was repeated at $0$, $6$, and $12\,\text{dB}$.
+	At $0\,\text{dB}$, signal and noise powers are equal. At $6\,\text{dB}$,
+	the signal power is approximately four times the noise power, and
+	at $12\,\text{dB}$, it is approximately sixteen times greater.
+	Therefore, the sine wave generally becomes easier to recognize
+	as the SNR increases. Its frequency peak can remain visible in
+	the spectrum because the sinusoidal component is concentrated
+	around one frequency, whereas noise is spread across many frequencies.
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.45\textwidth]{11.png}
+		\includegraphics[width=0.45\textwidth]{12.png}
+		\caption{Sine wave affected by AWGN in the time and frequency domains.}
+	\end{figure}
+	
+	\section{Step 6: Combined Channel}
+	
+	The square wave was passed through a simulated channel containing
+	four impairments:
+	\begin{itemize}
+		\item \textbf{Attenuation:} amplitude scaled by $0.6$.
+		\item \textbf{Limited bandwidth:} moving-average filter with $M=21$.
+		\item \textbf{Multipath:} delayed echo with a delay of $0.7\,\text{ms}$
+		and gain of $0.4$.
+		\item \textbf{Noise:} AWGN added at a target SNR of $8\,\text{dB}$.
+	\end{itemize}
+	
+	The resulting signal has a lower amplitude, smoother transitions,
+	echo-related interference, and random fluctuations. Its spectrum
+	also shows reduced high-frequency components and a noise contribution.
+	
+	Limited bandwidth mainly changes the square wave's shape, while
+	attenuation mainly reduces its amplitude and power. Noise and
+	multipath can make a symbol detector less reliable by obscuring
+	decision levels and causing symbols to overlap. Together, these
+	impairments increase the risk of transmission errors.
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.45\textwidth, height=9cm, keepaspectratio]{14.png}
+		\includegraphics[width=0.45\textwidth, height=9cm, keepaspectratio]{13.png}
+		\caption{Square wave before and after the combined channel.}
+	\end{figure}
+	
+	\section{Discussion Questions}
+	
+	\subsection*{1. Which impairment reduces amplitude without changing
+		spectral shape? Why?}
+	
+	Attenuation. Multiplying a signal by a constant scales all its
+	frequency components by the same factor without changing their
+	relative magnitudes or frequencies.
+	
+	\subsection*{2. Why does limited bandwidth distort square waves more
+		than sine waves?}
+	
+	A square wave contains many higher harmonics that produce its sharp
+	edges. A low-pass filter suppresses these harmonics, rounding the
+	edges. A pure sine wave contains only one frequency, so it is less
+	affected when that frequency lies within the channel's passband.
+	
+	\subsection*{3. How does multipath cause inter-symbol interference (ISI)?}
+	
+	Multipath creates delayed copies of the transmitted signal. These
+	copies may arrive during later symbol intervals and overlap with
+	other symbols, making the receiver more likely to decode them
+	incorrectly.
+	
+	\subsection*{4. Why is the tone still visible in noisy spectrum plots
+		at moderate SNR?}
+	
+	The tone's energy is concentrated around its frequency, creating
+	a distinct spectral peak. Noise distributes energy over a wider
+	frequency range, so the peak can remain distinguishable even when
+	the time-domain waveform appears noisy.
+	
+	\subsection*{5. Give a real-world situation where delay is significant.}
+	
+	Geostationary Earth orbit (GEO) satellite communication is an
+	example. Signals travel a long distance between Earth and the
+	satellite, causing noticeable propagation delay. This can increase
+	communication latency and affect interactive applications.
+	
+	techniques.
+	
+\end{document}

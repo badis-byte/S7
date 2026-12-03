@@ -1,0 +1,213 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\lstset{basicstyle=\ttfamily\small,breaklines=true,frame=single,columns=fullflexible}
+\title{\textbf{Lab 04: Error Detection and Coding}\\
+	\large Wireless Communication Networks and Systems}
+\author{Badis Belkessam \hspace{1cm} \quad Group 09}
+\date{Academic Year 2026--2027}
+\begin{document}
+	\maketitle
+	
+	\section{Objectives}
+	This laboratory studies redundancy-based error detection in wireless communication. Five methods are compared: byte-wise even parity, an 8-bit modular checksum, a 16-bit one's-complement checksum, CRC-8, and CRC-16. Their performance is evaluated using two channel models: the Binary Symmetric Channel (BSC) and the Burst Channel. The optional Hamming(7,4) exercise illustrates single-bit error correction.
+	
+	\section{Background}
+	During transmission, noise may alter bits in a frame. Redundancy adds information that allows the receiver to check whether the received frame is consistent with the transmitted data.
+	\begin{itemize}[leftmargin=*]
+		\item \textbf{Parity:} one parity bit is appended to each byte. With even parity, the total number of ones in each 9-bit block must be even.
+		\item \textbf{Checksum-8:} payload bytes are added and the sum is reduced modulo \(256\).
+		\item \textbf{Checksum-16:} bytes are grouped into 16-bit words and added using one's-complement addition with end-around carry.
+		\item \textbf{CRC-8:} uses the generator polynomial \(x^8+x^2+x+1\), represented by \(0x07\).
+		\item \textbf{CRC-16:} uses \(x^{16}+x^{12}+x^5+1\), represented by \(0x1021\), with initial register value \(0xFFFF\).
+	\end{itemize}
+	
+	\section{Channel models}
+	\subsection{Binary Symmetric Channel}
+	The BSC independently flips every transmitted bit with probability \(p\):
+	\[
+	P(\text{bit flip})=p,\qquad P(\text{no flip})=1-p.
+	\]
+	The experiment uses \(p=0.001\), \(0.01\), and \(0.05\).
+	
+	\subsection{Burst Channel}
+	The burst model may flip a sequence of consecutive bits rather than independent individual bits. In the supplied helper, a burst is defined by its length and the probability that a burst occurs. The burst length used for the reference experiment is 8 bits. The burst probability must be stated separately; it is not the same parameter as the BSC bit-flip probability \(p\).
+	
+	\section{Evaluation methodology}
+	For each method and channel configuration, 2,000 trials were performed using payloads of 128 bytes. A frame is considered clean if no transmitted bit changes. If at least one bit changes, the receiver's check determines whether the error is detected or undetected.
+	\[
+	N_{\mathrm{errored}}=N_{\mathrm{trials}}-N_{\mathrm{clean}},
+	\qquad
+	R_{\mathrm{undetected}}=
+	\frac{N_{\mathrm{undetected}}}{N_{\mathrm{errored}}}.
+	\]
+	A detected error is a corrupted frame rejected by the check. An undetected error is a corrupted frame accepted as valid. The undetected rate is calculated only over errored frames.
+	
+	\section{Implementation correction}
+	The original notebook contained an incorrect bit-conversion range:
+	\begin{lstlisting}[language=Python]
+		# Incorrect: includes -1, causing a negative shift
+		range(7, -2, -1)
+		
+		# Correct: generates bit positions 7 through 0
+		range(7, -1, -1)
+	\end{lstlisting}
+	The corrected function is:
+	\begin{lstlisting}[language=Python]
+		def bytes_to_bits(b: bytes):
+		return [(byte >> i) & 1
+		for byte in b
+		for i in range(7, -1, -1)]
+	\end{lstlisting}
+	The parity trial also needs a Boolean comparison directly, rather than passing it to \texttt{any()}:
+	\begin{lstlisting}[language=Python]
+		err = tx_bits != rx_bits
+		return ok, err
+	\end{lstlisting}
+	
+	\section{Experimental results}
+	
+	\subsection{BSC results}
+	The following values are transcribed from the experiment output supplied with the notebook. Each configuration contains 2,000 trials and a 128-byte payload.
+	
+	\begin{table}[H]
+		\centering
+		\caption{BSC results for \(p=0.001\).}
+		\begin{tabular}{lrrrrr}
+			\toprule
+			Method & Clean & Errored & Detected & Undetected & Undetected rate\\
+			\midrule
+			Parity & 662 & 1338 & 1332 & 6 & 0.0045\\
+			Checksum-8 & 724 & 1276 & 1249 & 27 & 0.0212\\
+			Checksum-16 & 694 & 1306 & 1295 & 11 & 0.0084\\
+			CRC-8 & 694 & 1306 & 1301 & 5 & 0.0038\\
+			CRC-16 & 744 & 1256 & 1256 & 0 & 0.0000\\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\begin{table}[H]
+		\centering
+		\caption{BSC results for \(p=0.01\).}
+		\begin{tabular}{lrrrrr}
+			\toprule
+			Method & Clean & Errored & Detected & Undetected & Undetected rate\\
+			\midrule
+			Parity & 0 & 2000 & 2000 & 0 & 0.0000\\
+			Checksum-8 & 0 & 2000 & 1989 & 11 & 0.0055\\
+			Checksum-16 & 0 & 2000 & 1998 & 2 & 0.0010\\
+			CRC-8 & 0 & 2000 & 1992 & 8 & 0.0040\\
+			CRC-16 & 0 & 2000 & 2000 & 0 & 0.0000\\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\begin{table}[H]
+		\centering
+		\caption{BSC results for \(p=0.05\).}
+		\begin{tabular}{lrrrrr}
+			\toprule
+			Method & Clean & Errored & Detected & Undetected & Undetected rate\\
+			\midrule
+			Parity & 0 & 2000 & 2000 & 0 & 0.0000\\
+			Checksum-8 & 0 & 2000 & 1995 & 5 & 0.0025\\
+			Checksum-16 & 0 & 2000 & 2000 & 0 & 0.0000\\
+			CRC-8 & 0 & 2000 & 1996 & 4 & 0.0020\\
+			CRC-16 & 0 & 2000 & 2000 & 0 & 0.0000\\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\subsection{Burst Channel results}
+	The following results are also transcribed from the supplied experiment output. The output shows approximately half of the frames as clean. The precise burst probability and burst length used for that run should be reported from the corresponding notebook call; the BSC parameter \(p\) should not be interpreted as the burst probability unless the code explicitly maps it to that parameter.
+	
+	\begin{table}[H]
+		\centering
+		\caption{Burst Channel results, first displayed setting.}
+		\begin{tabular}{lrrrrr}
+			\toprule
+			Method & Clean & Errored & Detected & Undetected & Undetected rate\\
+			\midrule
+			Parity & 1016 & 984 & 441 & 543 & 0.5518\\
+			Checksum-8 & 1016 & 984 & 984 & 0 & 0.0000\\
+			Checksum-16 & 995 & 1005 & 1005 & 0 & 0.0000\\
+			CRC-8 & 1026 & 974 & 974 & 0 & 0.0000\\
+			CRC-16 & 1035 & 965 & 965 & 0 & 0.0000\\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\begin{table}[H]
+		\centering
+		\caption{Burst Channel results, second displayed setting.}
+		\begin{tabular}{lrrrrr}
+			\toprule
+			Method & Clean & Errored & Detected & Undetected & Undetected rate\\
+			\midrule
+			Parity & 1025 & 975 & 419 & 556 & 0.5703\\
+			Checksum-8 & 1013 & 987 & 987 & 0 & 0.0000\\
+			Checksum-16 & 1016 & 984 & 984 & 0 & 0.0000\\
+			CRC-8 & 1010 & 990 & 990 & 0 & 0.0000\\
+			CRC-16 & 986 & 1014 & 1014 & 0 & 0.0000\\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\begin{table}[H]
+		\centering
+		\caption{Burst Channel results, third displayed setting.}
+		\begin{tabular}{lrrrrr}
+			\toprule
+			Method & Clean & Errored & Detected & Undetected & Undetected rate\\
+			\midrule
+			Parity & 1009 & 991 & 434 & 557 & 0.5621\\
+			Checksum-8 & 1002 & 998 & 998 & 0 & 0.0000\\
+			Checksum-16 & 1010 & 990 & 990 & 0 & 0.0000\\
+			CRC-8 & 1003 & 997 & 997 & 0 & 0.0000\\
+			CRC-16 & 972 & 1028 & 1028 & 0 & 0.0000\\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\section{Analysis and comparison}
+	
+	\subsection{BSC}
+	For \(p=0.001\), CRC-16 had no undetected errors in the 1,256 errored frames, while CRC-8 had 5 undetected errors among 1,306 errored frames. The 8-bit checksum had the largest undetected rate in this setting (0.0212). At \(p=0.01\), CRC-16 and parity detected all observed corrupted frames, while the checksums and CRC-8 each missed a small number. At \(p=0.05\), CRC-16, checksum-16 and parity had zero observed undetected errors; checksum-8 and CRC-8 missed 5 and 4 frames, respectively.
+	These are finite-sample observations. In particular, parity's zero undetected errors at some settings do not imply that parity is generally stronger than CRC. The exact result depends on the distribution of error patterns.
+	
+	\subsection{Burst Channel}
+	Parity performed poorly in all three displayed burst experiments: approximately 55--57\% of its errored frames were undetected. In contrast, checksum-8, checksum-16, CRC-8 and CRC-16 detected all corrupted frames in the displayed trials. This illustrates that a burst pattern can interact badly with byte-wise parity. However, zero observed misses in 2,000 trials is not a proof of a zero theoretical undetected-error probability.
+	
+	\subsection{Overall comparison}
+	CRC-16 was the most consistent method in the supplied BSC results and had no observed undetected errors in the burst results. CRC-8 also performed well in the burst experiment, but had a few undetected errors under BSC. The checksums generally detected most errors, but their arithmetic nature allows certain changes to cancel. Parity is simple and inexpensive, but its ability to detect errors is limited by even numbers of flips within a protected byte.
+	
+	\section{Guiding questions}
+	
+	\subsection{1. Give an example where parity fails but CRC-16 succeeds. Why?}
+	If two bits in the same byte are flipped, the parity of that byte remains unchanged because the number of flipped bits is even. The parity check can therefore accept the corrupted byte. CRC-16 detects all two-bit errors within its applicable frame-length guarantee because its polynomial is designed to detect a broader set of error patterns.
+	
+	\subsection{2. Why does a one's-complement checksum sometimes miss certain multi-bit patterns?}
+	Different word changes can compensate arithmetically. For example, one 16-bit word can increase by a value while another decreases by the same value. The overall one's-complement sum may remain unchanged, causing the receiver to accept corrupted data.
+	
+	\subsection{3. How does frame length affect undetected-error probability for each scheme?}
+	Longer frames contain more transmitted bits, so for a fixed BSC bit-error probability they are more likely to contain at least one error. They also permit more possible error patterns. Parity can miss even numbers of flips within a protected block; checksums can miss changes that preserve the sum; CRC guarantees depend on the generator polynomial and frame length. The probability of at least one error increases with frame length, but the conditional probability that an errored frame passes a detector depends on the scheme and error-pattern distribution.
+	
+	\subsection{4. Why do protocols combine CRC with FEC?}
+	CRC detects corrupted frames but generally does not correct the bits. Forward Error Correction (FEC), such as convolutional or LDPC coding, adds structured redundancy that allows the receiver to correct some errors without retransmission. A protocol can use FEC to correct errors and CRC to detect residual corruption after decoding.
+	
+	\section{Optional Hamming(7,4)}
+	Hamming(7,4) encodes four data bits into seven bits. Parity bits occupy positions 1, 2 and 4, and data bits occupy positions 3, 5, 6 and 7. The syndrome identifies the position of a single-bit error, allowing the receiver to flip that bit and recover the original four data bits. The basic code corrects one-bit errors; it should not be treated as a general multi-bit correction method.
+	
+	\section{Conclusion}
+	The experiments show that error-detection performance depends on both the redundancy scheme and the channel's error pattern. Under BSC, CRC-16 was the most consistent method in the supplied results, with no undetected errors in the tested frames. Under the burst experiment, parity missed more than half of the corrupted frames, while the two checksums and both CRC methods detected all corrupted frames observed. These results demonstrate why a method should be evaluated under more than one channel model. The measurements are empirical and do not establish that any finite detection scheme has zero probability of undetected errors.
+	
+\end{document}

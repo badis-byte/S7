@@ -1,0 +1,199 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{parskip}
+
+\title{WCNS Lab 03: Digital Modulation (ASK, 2-FSK, BPSK)}
+\author{Badis Belkessam}
+\date{}
+
+\begin{document}
+	
+	\maketitle
+	
+	\section{Step 1: Bitstream and Baseband Signals}
+	
+	A sequence of 200 random bits was generated and converted into
+	two baseband representations:
+	\begin{itemize}
+		\item ASK (OOK): bits are represented by levels 0 and 1.
+		\item BPSK: bits are represented by levels -1 and +1.
+	\end{itemize}
+	
+	Each bit was repeated over 100 samples to create rectangular pulses.
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.85\textwidth]{1.png}
+		\caption{Baseband NRZ waveforms for ASK and BPSK.}
+	\end{figure}
+	
+	\section{Step 2: ASK (On-Off Keying)}
+	
+	In ASK modulation, the carrier amplitude depends on the transmitted
+	bit. A bit of 1 activates the carrier, while a bit of 0 produces
+	no carrier.
+	
+	The receiver uses envelope detection: it measures the average
+	absolute amplitude during each bit interval and compares it with
+	a threshold of 0.3 to recover the transmitted bits.
+	
+	At an SNR of 6 dB, the receiver achieved a BER of
+	\texttt{0.0}.
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.85\textwidth]{2.png}
+		\caption{ASK modulated signal and its frequency spectrum.}
+	\end{figure}
+	
+	\section{Step 3: 2-FSK Modulation}
+	
+	In 2-FSK, information is encoded through frequency changes:
+	800 Hz represents bit 0, while 1200 Hz represents bit 1.
+	The carrier amplitude remains constant.
+	
+	The receiver calculates the energy corresponding to each
+	frequency and selects the bit associated with the greater energy.
+	This allows detection without requiring precise carrier phase
+	synchronization.
+	
+	At an SNR of 6 dB, the measured BER was
+	\texttt{0.0}.
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.85\textwidth]{3.png}
+		\caption{2-FSK waveform and frequency spectrum.}
+	\end{figure}
+	
+	\section{Step 4: BPSK Modulation}
+	
+	BPSK represents bits by changing the carrier phase by 180 degrees.
+	Bit 0 is mapped to -1 and bit 1 to +1 before multiplication by
+	the carrier.
+	
+	The receiver uses coherent correlation with a reference carrier.
+	A positive correlation result represents bit 1, while a negative
+	result represents bit 0.
+	
+	At an SNR of 6 dB, the measured BER was
+	\texttt{0.0}.
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.85\textwidth]{4.png}
+		\caption{BPSK modulated signal and frequency spectrum.}
+	\end{figure}
+	
+	\section{Step 5: BER versus SNR}
+	
+	The three modulation schemes were tested at SNR values ranging
+	from 0 to 12 dB. BER was calculated by comparing the transmitted
+	bits with the recovered bits:
+	
+	\[
+	\mathrm{BER} =
+	\frac{\text{Number of incorrectly received bits}}
+	{\text{Total number of transmitted bits}}.
+	\]
+	
+	Generally, BER decreases as SNR increases because the signal
+	becomes easier to distinguish from noise. BPSK is expected to
+	provide the strongest performance in this experiment, while ASK
+	is more sensitive to noise because information is carried by
+	amplitude, which noise can easily disturb. 2-FSK offers an
+	alternative based on frequency detection.
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.85\textwidth]{5.png}
+		\caption{BER comparison of ASK, 2-FSK, and BPSK versus SNR.}
+	\end{figure}
+	
+	
+	\section{Step 6: Optional Exploration -- Carrier Frequency Offset}
+	
+	In this experiment, a frequency offset of $2\,\text{Hz}$ was
+	introduced in the receiver's local carrier reference to study
+	its effect on coherent BPSK demodulation.
+	
+	The received signal was decoded twice: first using a perfectly
+	matched carrier at $1000\,\text{Hz}$, and then using an offset
+	carrier at $1002\,\text{Hz}$. Both cases were tested under
+	different SNR values.
+	
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.85\textwidth]{6.png}
+		\caption{BPSK BER performance with and without carrier frequency offset.}
+	\end{figure}
+	
+	\subsection*{Observations and Discussion}
+	
+	A frequency mismatch causes the phase difference between the
+	received carrier and the receiver's reference to change over
+	time. This can be expressed as:
+	
+	\[
+	\Delta\theta(t)=2\pi\Delta f\,t
+	\]
+	
+	As the phase difference increases, the correlator output becomes
+	less reliable. In particular, a phase difference approaching
+	$180^\circ$ can reverse its sign, causing incorrect bit decisions.
+	
+	The BER comparison illustrates how carrier frequency offset
+	can degrade BPSK reception, even when the SNR is relatively high.
+	In practical communication systems, techniques such as
+	Phase-Locked Loops (PLLs) and Costas Loops are used to track
+	carrier frequency and phase errors.
+	
+	
+	\section{Guiding Questions}
+	
+	\subsection*{1. Why does BPSK typically outperform ASK at the same SNR?}
+	
+	BPSK uses two opposite carrier phases with the same amplitude,
+	providing a clear separation between its two symbol states.
+	ASK relies on amplitude differences, making it more sensitive
+	to noise and amplitude variations.
+	
+	\subsection*{2. When might 2-FSK be preferred over BPSK?}
+	
+	2-FSK can be preferred when a simpler noncoherent receiver is
+	desired, since it can detect bits by comparing frequency energies
+	without precise carrier phase synchronization. It can also be
+	useful in systems designed to operate under certain narrowband
+	interference conditions.
+	
+	\subsection*{3. How do carrier frequencies and bit rate affect spectral occupancy?}
+	
+	The carrier frequencies determine where the modulated signal
+	is located in the frequency spectrum. The bit rate affects the
+	signal bandwidth: higher bit rates generally require wider
+	bandwidth because symbols change more frequently. The frequency
+	separation between the two FSK carriers also affects its spectral
+	occupancy.
+	
+	\subsection*{4. What practical issues would appear in a real radio?}
+	
+	Real radio systems face synchronization problems, carrier
+	frequency and phase offsets, filtering limitations, interference,
+	and multipath propagation. These effects can distort the received
+	signal and increase the probability of bit errors.
+	
+	\section{Conclusion}
+	
+	This laboratory demonstrated three digital modulation techniques:
+	ASK, 2-FSK, and BPSK. Each represents digital bits through a
+	different carrier property: amplitude, frequency, or phase.
+	The BER experiments illustrate how noise affects their reliability
+	and why modulation choice is important in wireless communication.
+	
+\end{document}
