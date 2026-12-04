@@ -3,15 +3,13 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
 from app.core.config import get_settings
-from app.db.models import Session as SessionModel
 from app.db.session import get_db
 from app.schemas import LeaderboardEntry, LeaderboardRead
 from app.services.campaign import get_campaign_settings
-from app.services.leaderboard import RANK_ORDER, eligible_conditions
+from app.services.leaderboard import list_entries
 
 router = APIRouter(tags=["leaderboard"])
 
@@ -24,24 +22,23 @@ def leaderboard(
     if not settings.LEADERBOARD_ENABLED or not get_campaign_settings(db).leaderboard_enabled:
         return LeaderboardRead(leaderboard_enabled=False, entries=[])
 
-    rows = db.scalars(
-        select(SessionModel)
-        .where(*eligible_conditions())
-        .order_by(*RANK_ORDER)
-        .limit(limit)
-    ).all()
+    rows = list_entries(db, limit)
 
     entries = [
         LeaderboardEntry(
             rank=position,
-            session_id=session.id,
-            nickname=session.nickname,
-            total_score=session.total_score,
-            correct_answers=session.correct_answers,
-            total_questions=session.total_questions,
-            completion_time=session.completion_time,
-            accuracy=session.accuracy,
+            entry_id=row.entry_id,
+            nickname=row.nickname,
+            total_score=int(row.total_score),
+            correct_answers=int(row.correct_answers),
+            total_questions=int(row.total_questions),
+            completion_time=row.completion_time,
+            accuracy=(
+                round(row.correct_answers / row.total_questions * 100, 2)
+                if row.total_questions
+                else 0.0
+            ),
         )
-        for position, session in enumerate(rows, start=1)
+        for position, row in enumerate(rows, start=1)
     ]
     return LeaderboardRead(leaderboard_enabled=True, entries=entries)

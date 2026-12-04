@@ -42,7 +42,8 @@ export default function LeaderboardView() {
         <div className="mb-6">
           <h1 className="text-2xl font-bold tracking-tight text-ink">Leaderboard</h1>
           <p className="mt-1 text-sm text-muted">
-            Ranked by score, then correct answers, then fastest completion.
+            One row per player. Every round you complete adds to your totals — rank is by total
+            score, then correct answers, then fastest completion.
           </p>
         </div>
 
@@ -87,7 +88,7 @@ export default function LeaderboardView() {
               </thead>
               <tbody>
                 {data.entries.map((entry) => (
-                  <tr key={entry.session_id} className="border-b border-line/60 last:border-0">
+                  <tr key={entry.entry_id} className="border-b border-line/60 last:border-0">
                     <td className="px-4 py-3 font-mono text-muted">
                       {entry.rank <= 3 ? MEDALS[entry.rank - 1] : entry.rank}
                     </td>

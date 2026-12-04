@@ -142,7 +142,7 @@ export interface SessionResults {
 
 export interface LeaderboardEntry {
   rank: number;
-  session_id: string;
+  entry_id: string;
   nickname: string | null;
   total_score: number;
   correct_answers: number;

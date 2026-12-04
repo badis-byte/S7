@@ -220,10 +220,14 @@ class SessionResultsRead(BaseModel):
 
 
 class LeaderboardEntry(BaseModel):
-    """A single public leaderboard row. Pseudonymous: only nickname + score data."""
+    """A single public leaderboard row, one per participant.
+
+    Pseudonymous: only nickname + score data. ``entry_id`` identifies the ranked
+    participant (their ``player_id``, or a session id for anonymous rounds).
+    """
 
     rank: int
-    session_id: uuid.UUID
+    entry_id: uuid.UUID
     nickname: str | None
     total_score: int
     correct_answers: int
