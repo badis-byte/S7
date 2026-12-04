@@ -127,7 +127,7 @@ const DigitCanvas = forwardRef<DigitCanvasHandle, Props>(function DigitCanvas(
       onPointerUp={endStroke}
       onPointerCancel={endStroke}
       onPointerLeave={endStroke}
-      className={`digit-canvas bg-white rounded-xl w-[76px] h-[76px] sm:w-[104px] sm:h-[104px] cursor-crosshair ${
+      className={`digit-canvas bg-white rounded-xl w-[88px] h-[88px] sm:w-[104px] sm:h-[104px] cursor-crosshair ${
         active ? "ring-2 ring-brand" : "ring-1 ring-line"
       }`}
       aria-label="Digit drawing canvas"
