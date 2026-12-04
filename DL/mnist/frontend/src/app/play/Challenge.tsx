@@ -875,6 +875,11 @@ function SummaryPanel({
           </Link>
         </div>
 
+        <p className="mt-4 rounded-lg border border-line bg-panel2 px-3 py-2 text-xs text-muted">
+          <span className="font-semibold text-ink">Want a higher score?</span> Scores add up
+          across rounds — play another category to climb the leaderboard.
+        </p>
+
         <p className="mt-3 text-xs text-muted">
           {consent
             ? "Thanks — your drawings were saved and may be used for research and training."

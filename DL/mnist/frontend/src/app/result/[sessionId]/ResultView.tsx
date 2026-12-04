@@ -92,6 +92,11 @@ export default function ResultView() {
                   Beat this score
                 </Link>
               </div>
+
+              <p className="mt-4 rounded-lg border border-line bg-panel2 px-3 py-2 text-xs text-muted">
+                <span className="font-semibold text-ink">Want a higher score?</span> Scores add up
+                across rounds — play another category to climb the leaderboard.
+              </p>
             </div>
 
             <div className="flex flex-col gap-3">
