@@ -78,6 +78,12 @@ function errMessage(error: unknown): string {
   return "Something went wrong.";
 }
 
+// Recognition returning 503 (model_unavailable) must not block the round — the
+// player can still answer by picking the digits themselves.
+function isRecognitionUnavailable(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 503;
+}
+
 export default function Challenge() {
   const [stage, setStage] = useState<Stage>("setup");
 
@@ -100,6 +106,7 @@ export default function Challenge() {
   const [hintShown, setHintShown] = useState(false);
   const [reviewItems, setReviewItems] = useState<ReviewItem[]>([]);
   const [recognizeMeta, setRecognizeMeta] = useState<RecognizeMeta | null>(null);
+  const [recognizeUnavailable, setRecognizeUnavailable] = useState(false);
   const [feedback, setFeedback] = useState<AnswerResult | null>(null);
   const [answered, setAnswered] = useState<Answered[]>([]);
   const [copied, setCopied] = useState(false);
@@ -166,6 +173,7 @@ export default function Challenge() {
     setHintShown(false);
     setReviewItems([]);
     setRecognizeMeta(null);
+    setRecognizeUnavailable(false);
     setFeedback(null);
     setError(null);
     questionStartedAt.current = Date.now();
@@ -264,6 +272,29 @@ export default function Challenge() {
       });
       setStep("review");
     } catch (e) {
+      if (isRecognitionUnavailable(e)) {
+        // Recognition is down, but the round must go on. Pre-fill each square
+        // with a random digit the player then corrects; no model reading and no
+        // sample is recorded, so nothing is fabricated on the backend.
+        const items: ReviewItem[] = collected.digits
+          .map((d) => {
+            const guess = Math.floor(Math.random() * 10);
+            return {
+              position: d.position,
+              image: d.image,
+              predicted_digit: guess,
+              confidence: 0,
+              sample_id: null,
+              confirmed_label: guess,
+            };
+          })
+          .sort((a, b) => a.position - b.position);
+        setReviewItems(items);
+        setRecognizeMeta(null);
+        setRecognizeUnavailable(true);
+        setStep("review");
+        return;
+      }
       setError(errMessage(e));
     } finally {
       setBusy(false);
@@ -479,11 +510,12 @@ export default function Challenge() {
                 </div>
               )}
 
-              {step === "review" && recognizeMeta && (
+              {step === "review" && (recognizeMeta || recognizeUnavailable) && (
                 <div className="mt-5 flex flex-col gap-4">
                   <DigitReview
                     items={reviewItems}
-                    devStub={recognizeMeta.devStub}
+                    devStub={recognizeMeta?.devStub ?? false}
+                    unavailable={recognizeUnavailable}
                     onChange={(position, label) =>
                       setReviewItems((prev) =>
                         prev.map((item) =>
@@ -510,7 +542,9 @@ export default function Challenge() {
                       Redraw
                     </button>
                     <span className="text-xs text-muted">
-                      model: {recognizeMeta.provider} · {recognizeMeta.modelVersion}
+                      {recognizeMeta
+                        ? `model: ${recognizeMeta.provider} · ${recognizeMeta.modelVersion}`
+                        : "recognition offline — labels are yours"}
                     </span>
                   </div>
                 </div>

@@ -17,12 +17,13 @@ export type ReviewItem = {
 type Props = {
   items: ReviewItem[];
   devStub: boolean;
+  unavailable?: boolean;
   onChange: (position: number, label: number) => void;
 };
 
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-export default function DigitReview({ items, devStub, onChange }: Props) {
+export default function DigitReview({ items, devStub, unavailable = false, onChange }: Props) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -33,15 +34,23 @@ export default function DigitReview({ items, devStub, onChange }: Props) {
       </div>
 
       <p className="text-xs text-muted">
-        The model only suggests a reading. Your selection is the label we record — the
-        two are stored separately.
+        {unavailable
+          ? "Recognition is temporarily unavailable. A digit is pre-filled as a guess — tap the one you actually wrote."
+          : "The model only suggests a reading. Your selection is the label we record — the two are stored separately."}
       </p>
 
-      {devStub && (
+      {unavailable ? (
         <p className="rounded-lg border border-line bg-panel2 px-3 py-2 text-xs text-muted">
-          <span className="font-semibold text-ink">Development stub active.</span> These
-          predictions are not from a real model and must not be treated as labels.
+          <span className="font-semibold text-ink">Recognition is offline.</span> Your answer
+          still counts — only the model reading is missing.
         </p>
+      ) : (
+        devStub && (
+          <p className="rounded-lg border border-line bg-panel2 px-3 py-2 text-xs text-muted">
+            <span className="font-semibold text-ink">Development stub active.</span> These
+            predictions are not from a real model and must not be treated as labels.
+          </p>
+        )
       )}
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -60,10 +69,14 @@ export default function DigitReview({ items, devStub, onChange }: Props) {
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="chip">square {item.position + 1}</span>
-                  <span className="text-muted">
-                    model read <span className="font-mono text-ink">{item.predicted_digit}</span>{" "}
-                    · {percent}%
-                  </span>
+                  {unavailable ? (
+                    <span className="text-muted">no model reading — pick the digit</span>
+                  ) : (
+                    <span className="text-muted">
+                      model read <span className="font-mono text-ink">{item.predicted_digit}</span>{" "}
+                      · {percent}%
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2">
