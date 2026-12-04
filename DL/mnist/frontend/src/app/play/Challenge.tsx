@@ -83,7 +83,7 @@ export default function Challenge() {
 
   // setup
   const [nickname, setNickname] = useState("");
-  const [consent, setConsent] = useState(false);
+  const [consent, setConsent] = useState(true);
   const [joinLeaderboard, setJoinLeaderboard] = useState(true);
   const [categorySlug, setCategorySlug] = useState<string | null>(null);
   const [length, setLength] = useState(LENGTH_OPTIONS[0]);
