@@ -69,8 +69,7 @@ export default function Home() {
 
           <div className="card mt-5 p-5">
             <p className="mb-4 rounded-lg border border-line bg-panel2 px-3 py-2 text-xs text-muted">
-              <span className="font-semibold text-ink">The prize:</span> the top players
-              win a special prize and a one-on-one meeting with Badis! — autographs and a discussion included.
+              <span className="font-semibold text-ink">The prize:</span> the top players get a special thank you prize from the challenge's authors.
             </p>
             <HomeLeaderboard />
           </div>
