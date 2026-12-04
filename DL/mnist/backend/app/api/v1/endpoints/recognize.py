@@ -1,9 +1,13 @@
 """Recognition endpoint.
 
 Receives one independent image per digit, validates and preprocesses each canvas,
-runs batch inference through the configured provider, and (only when the session
-consented) persists the raw + processed samples with the prediction recorded
-separately from any future confirmed label.
+runs batch inference through the configured provider, and persists the raw +
+processed samples with the prediction recorded separately from any future
+confirmed label.
+
+Every drawing is stored so the game and the dataset stay complete. The session's
+consent flag is copied onto each sample and only governs whether that drawing may
+be used later for research/training — that is enforced at export time, not here.
 """
 
 from __future__ import annotations
@@ -85,53 +89,49 @@ async def recognize(
         ) from exc
 
     storage = get_storage()
-    persist = bool(session.consent_status)
+    consent = bool(session.consent_status)
 
     outputs: list[DigitPrediction] = []
     for (digit, raw, result, image_hash), prediction in zip(prepared, predictions):
-        sample_id: uuid.UUID | None = None
-        stored = False
-        if persist:
-            sample_id = uuid.uuid4()
-            raw_key, proc_key = build_sample_keys(str(session.id), question.id, str(sample_id))
-            raw_url = storage.save(raw_key, raw, "image/png")
-            proc_url = storage.save(proc_key, result.png_bytes, "image/png")
+        sample_id = uuid.uuid4()
+        raw_key, proc_key = build_sample_keys(str(session.id), question.id, str(sample_id))
+        raw_url = storage.save(raw_key, raw, "image/png")
+        proc_url = storage.save(proc_key, result.png_bytes, "image/png")
 
-            # Supersede any previous attempt for this position (e.g. user redrew).
-            previous = db.scalars(
-                select(DigitSample).where(
-                    DigitSample.session_id == session.id,
-                    DigitSample.question_id == question.id,
-                    DigitSample.digit_position == digit.position,
-                    DigitSample.sample_status == SampleStatus.PENDING,
-                )
-            ).all()
-            for row in previous:
-                row.sample_status = SampleStatus.REJECTED
-
-            db.add(
-                DigitSample(
-                    id=sample_id,
-                    session_id=session.id,
-                    question_id=question.id,
-                    digit_position=digit.position,
-                    original_image_path=raw_url,
-                    processed_image_path=proc_url,
-                    image_hash=image_hash,
-                    model_prediction=prediction.predicted_digit,
-                    model_confidence=prediction.confidence,
-                    confirmed_label=None,
-                    label_source=LabelSource.UNVERIFIED,
-                    model_version=recognizer.model_version,
-                    device_type=payload.device_type or session.device_type,
-                    input_method=digit.input_method,
-                    canvas_width=digit.canvas_width,
-                    canvas_height=digit.canvas_height,
-                    consent_status=True,
-                    sample_status=SampleStatus.PENDING,
-                )
+        # Supersede any previous attempt for this position (e.g. user redrew).
+        previous = db.scalars(
+            select(DigitSample).where(
+                DigitSample.session_id == session.id,
+                DigitSample.question_id == question.id,
+                DigitSample.digit_position == digit.position,
+                DigitSample.sample_status == SampleStatus.PENDING,
             )
-            stored = True
+        ).all()
+        for row in previous:
+            row.sample_status = SampleStatus.REJECTED
+
+        db.add(
+            DigitSample(
+                id=sample_id,
+                session_id=session.id,
+                question_id=question.id,
+                digit_position=digit.position,
+                original_image_path=raw_url,
+                processed_image_path=proc_url,
+                image_hash=image_hash,
+                model_prediction=prediction.predicted_digit,
+                model_confidence=prediction.confidence,
+                confirmed_label=None,
+                label_source=LabelSource.UNVERIFIED,
+                model_version=recognizer.model_version,
+                device_type=payload.device_type or session.device_type,
+                input_method=digit.input_method,
+                canvas_width=digit.canvas_width,
+                canvas_height=digit.canvas_height,
+                consent_status=consent,
+                sample_status=SampleStatus.PENDING,
+            )
+        )
 
         outputs.append(
             DigitPrediction(
@@ -140,12 +140,11 @@ async def recognize(
                 predicted_digit=prediction.predicted_digit,
                 confidence=prediction.confidence,
                 distribution=prediction.distribution,
-                stored=stored,
+                stored=True,
             )
         )
 
-    if persist:
-        db.commit()
+    db.commit()
 
     return RecognizeResponse(
         question_id=question.id,

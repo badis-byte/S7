@@ -137,7 +137,7 @@ class DigitPrediction(BaseModel):
     predicted_digit: int
     confidence: float
     distribution: list[float] | None = None
-    stored: bool = Field(description="Whether the sample was persisted (requires consent).")
+    stored: bool = Field(description="Whether the sample was persisted to storage.")
 
 
 class RecognizeResponse(BaseModel):
@@ -155,9 +155,10 @@ class RecognizeResponse(BaseModel):
 
 
 class ConfirmedDigit(BaseModel):
-    # ``sample_id`` is only present when the session consented to data collection.
-    # Scoring must work regardless, so it is optional — the user-confirmed label
-    # is the source of truth for the answer, never the model prediction.
+    # Every drawing is stored, so ``sample_id`` is normally present. It stays
+    # optional so an answer can still be scored if a sample is missing — the
+    # user-confirmed label is the source of truth for the answer, never the
+    # model prediction.
     sample_id: uuid.UUID | None = None
     position: int = Field(ge=0, le=63)
     confirmed_label: int = Field(ge=0, le=9)

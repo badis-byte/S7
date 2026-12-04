@@ -674,10 +674,11 @@ function SetupPanel(props: SetupProps) {
           />
           <span className="text-muted">
             <span className="font-medium text-ink">
-              Contribute my drawings to the research dataset.
+              Allow my drawings to be used for research and training.
             </span>{" "}
-            Each digit is stored as its own image, tagged with the label you confirm. If you
-            leave this unchecked, the challenge still works — nothing is saved.
+            Every digit is stored anonymously as its own image, tagged with the label you
+            confirm. Leaving this unchecked still saves your drawings to run the challenge,
+            but they are excluded from the research dataset.
           </span>
         </label>
 
@@ -842,8 +843,9 @@ function SummaryPanel({
 
         <p className="mt-3 text-xs text-muted">
           {consent
-            ? "Thanks — your confirmed digits were saved as individual labelled samples."
-            : "You played without contributing data. You can opt in next round."}
+            ? "Thanks — your drawings were saved and may be used for research and training."
+            : "Your drawings were saved to run the challenge but excluded from the research dataset."}{" "}
+          You can change this next round.
           {joinLeaderboard
             ? " Your score is listed on the public leaderboard."
             : " Your score was kept off the leaderboard."}

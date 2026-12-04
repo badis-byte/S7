@@ -2,7 +2,8 @@
 
 Builds a ZIP containing the original PNGs, the processed 28×28 PNGs and a
 ``metadata.csv``. A label is written only when a human confirmed it — unverified
-or superseded samples are never presented as confirmed ground truth.
+or superseded samples are never presented as confirmed ground truth. Only samples
+whose session consented to research use are included, whatever the scope.
 """
 
 from __future__ import annotations
@@ -49,7 +50,10 @@ def build_export_zip(
     if scope not in EXPORT_SCOPES:
         raise ValueError(f"unknown scope {scope!r}")
 
-    stmt = select(DigitSample, Question).join(Question, Question.id == DigitSample.question_id)
+    stmt = (
+        select(DigitSample, Question)
+        .join(Question, Question.id == DigitSample.question_id)
+    )
     if scope == "accepted":
         stmt = stmt.where(DigitSample.sample_status == SampleStatus.ACCEPTED)
     elif scope == "confirmed":

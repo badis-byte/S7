@@ -72,11 +72,12 @@ export default function Home() {
         </section>
 
         <section className="mt-12 card p-5">
-          <h2 className="text-sm font-semibold text-ink">Your drawing, your choice</h2>
+          <h2 className="text-sm font-semibold text-ink">Your drawing, how it is used</h2>
           <p className="mt-2 text-sm text-muted">
-            Recognition only suggests a digit. Nothing is saved to the research dataset
-            unless you agree to contribute — and even then, every image is kept as its own
-            individually labelled sample. You can play the full challenge without opting in.
+            Recognition only suggests a digit — you always confirm the final label. Every
+            drawing is saved anonymously as its own image so the challenge can run. Only
+            drawings you explicitly contribute are used for research and model training;
+            you can play the full challenge without opting in.
           </p>
         </section>
       </main>
